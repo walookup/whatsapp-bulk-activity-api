@@ -8,12 +8,14 @@ Check whether a number is on WhatsApp and how many days have passed since it was
 - **Get an API key:** https://walookup.com/register?utm_source=github&utm_medium=referral&utm_campaign=walookup_whatsapp-bulk-activity-api
 - **Pricing:** https://walookup.com/pricing
 
+The `activedays` value counts days since activity. Zero means today. In a synchronous result for an unregistered number the value is null. Keep null and blank CSV cells distinct from zero.
+
 ## Products in this repository
 
 | Product | Code | How it runs | Input | Product page |
 |---|---|---|---|---|
 | WhatsApp Activity Check | `ws_active` | Synchronous (single or multi) | phone number (E.164) | https://walookup.com/products/ws_active |
-| WhatsApp Bulk Activity Check | `ws_active_batch` | Bulk file task | phone number (E.164) | https://walookup.com/products/ws_active_batch |
+| WhatsApp Bulk Activity Check | `ws_active_batch` | Bulk file task | phone number (E.164) | https://walookup.com/products/ws_active |
 
 ## WhatsApp Activity Check (`ws_active`)
 
@@ -25,7 +27,7 @@ Check whether a number is on WhatsApp and how many days have passed since it was
 curl -X POST "https://api.walookup.com/api/v1/check" \
   -H "X-API-Key: sk_your_api_key" \
   -H "Content-Type: application/json" \
-  -d '{ "service_type": "ws_active", "identifier": "+12025550101" }'
+  -d '{ "service_type": "ws_active", "identifier": "+12135550164" }'
 ```
 
 **Registered**
@@ -36,7 +38,7 @@ curl -X POST "https://api.walookup.com/api/v1/check" \
   "msg": "ok",
   "data": {
     "service_type": "ws_active",
-    "identifier": "+12025550101",
+    "identifier": "+12135550164",
     "registered": true,
     "activedays": 9
   }
@@ -51,7 +53,7 @@ curl -X POST "https://api.walookup.com/api/v1/check" \
   "msg": "ok",
   "data": {
     "service_type": "ws_active",
-    "identifier": "+12025550102",
+    "identifier": "+12135550101",
     "registered": false,
     "activedays": null
   }
@@ -61,7 +63,7 @@ curl -X POST "https://api.walookup.com/api/v1/check" \
 | Field | Type | Description |
 |---|---|---|
 | `registered` | boolean | Whether the number is registered on WhatsApp. |
-| `activedays` | integer | Days since the number was last active, as an integer; 0 means today, smaller is more recent. null when the number is not registered. |
+| `activedays` | integer or null | Days since the number was last active, as an integer; 0 means today, smaller is more recent. null when the number is not registered. |
 
 ### Multi check — `POST /api/v1/batch-check`
 
@@ -71,7 +73,7 @@ Send 1–100 numbers with one `service_type`. Results keep the input order and e
 curl -X POST "https://api.walookup.com/api/v1/batch-check" \
   -H "X-API-Key: sk_your_api_key" \
   -H "Content-Type: application/json" \
-  -d '{ "service_type": "ws_active", "identifiers": ["+12025550101", "+12025550102", "12345"] }'
+  -d '{ "service_type": "ws_active", "identifiers": ["+12135550164", "+12135550101", "12345"] }'
 ```
 
 ```json
@@ -85,13 +87,13 @@ curl -X POST "https://api.walookup.com/api/v1/batch-check" \
     "failed": 1,
     "results": [
       {
-        "identifier": "+12025550101",
+        "identifier": "+12135550164",
         "exists": true,
         "registered": true,
         "activedays": 9
       },
       {
-        "identifier": "+12025550102",
+        "identifier": "+12135550101",
         "exists": true,
         "registered": false,
         "activedays": null
@@ -110,7 +112,7 @@ curl -X POST "https://api.walookup.com/api/v1/batch-check" \
 | `identifier` | string | Valid numbers are normalized to E.164. Invalid numbers retain the submitted value and return exists: false. |
 | `exists` | boolean | Whether this number produced a result. false means the format was invalid, the result was undetermined, or the check failed; when false, none of the fields below are present. |
 | `registered` | boolean | Whether the number is `registered`. Present only when `exists` is true, with the same meaning as the single check. |
-| `activedays` | integer | Days since the number was last active, as an integer; 0 means today, smaller is more recent. null when the number is not registered. |
+| `activedays` | integer or null | Days since the number was last active, as an integer; 0 means today, smaller is more recent. null when the number is not registered. |
 
 `exists: false` means the item has no result (invalid format, undetermined or failed). Never read it as a negative answer.
 
@@ -194,7 +196,7 @@ curl "https://api.walookup.com/api/v1/bulk-tasks/TASK_ID" \
 
 | Column | Example | Description |
 |---|---|---|
-| `identifier` | 12345678900 | The submitted number as plain digits with the country code, no plus sign or spaces (e.g. 12345678900). |
+| `identifier` | 12135550164 | The submitted number as plain digits with the country code, no plus sign or spaces (e.g. 12135550164). |
 | `registered` | true | Whether the number is registered on WhatsApp: true or false. When it is not true, every other column in that row is left empty. |
 | `activedays` | 9 | Days since the number was last active — smaller is more recent. |
 
@@ -265,4 +267,4 @@ Process only identifiers you are authorized to check and follow applicable priva
 
 ---
 
-*Last reviewed: 2026-11-30 · Maintained by WA Lookup.*
+*Last reviewed: 2026-12-14 · Maintained by WA Lookup.*
